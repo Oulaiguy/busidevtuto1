@@ -16,7 +16,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 8 | Prix de vente par niveau, marges (niveau, catégorie, article), arrondi, grille enregistrée, scénarios de rentabilité | ✅ |
 | 9 | Assistant intelligent : discussion depuis chaque écran, 17 outils, propositions à confirmer, pièces jointes | ✅ |
 | 10 | Huit rapports en impression directe, PDF et Excel, avec version du calcul, date et validateur | ✅ |
-| 11–12 | Recette, mise en production | ⏳ |
+| 11 | Historique et comparaison (module 8), recette automatique des 14 critères (section 12.3), tests sur MySQL 8, cahier de recette manuelle ([docs/recette.md](docs/recette.md)) | ✅ automatique · ⏳ recette manuelle |
+| 12 | Mise en production : serveur, HTTPS, sauvegardes | ⏳ |
 
 ## Installation
 
@@ -36,6 +37,8 @@ Sans données de démo, le premier accès à l'application ouvre l'écran **Prem
 Comptes de démo (mot de passe `password`) : `admin@aci.test`, `accountant@aci.test`, `sales@aci.test`, `viewer@aci.test`.
 
 Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
+
+Tests sur MySQL 8 (base `aci_test` vidée à chaque lancement) : `./vendor/bin/pest -c phpunit.mysql.xml`. Voir [docs/recette.md](docs/recette.md) pour la préparer et pour la recette manuelle.
 
 ### Assistant (facultatif)
 
@@ -63,6 +66,7 @@ Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les 
 | `app/Assistant` | **Assistant** : boucle d'appels au modèle (`Assistant`), client Claude (`ClaudeModel`), outils par spécialité (`Tools/`, `ToolRegistry`). Les outils appellent les mêmes services que les écrans. |
 | `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
 | `app/Reports` | **Rapports** : contenu des 8 documents (`ReportBuilder`), rendu Excel (`ExcelRenderer`) ; la vue `reports/document` sert à l'impression et au PDF (dompdf). |
+| `app/Services/History` | **Historique et comparaison** : chiffres par pièce d'un calcul, comparaison de deux conteneurs par référence article, historique d'un article. Utilisé par l'écran Historique et par l'assistant. |
 | `app/Services/Expenses` | Dépenses : conversion XOF, contrôle des paramètres de répartition, justificatifs. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
 | `app/Enums` | Statuts, méthodes de répartition, rôles et permissions (section 3). |
@@ -107,4 +111,5 @@ Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les 
 - **Rapports — version** : par défaut, la version validée ; à défaut le brouillon, et le document est marqué « PROVISOIRE ». Une ancienne version (remplacée) reste éditable, avec le motif de sa réouverture.
 - **Rapports — grille et rentabilité** : prix calculés avec les marges et l'arrondi actuels ; le document signale si la grille n'a pas été enregistrée ou si les marges ont changé depuis. Le rapport de rentabilité reprend les scénarios de l'écran (dont la répartition 60 / 30 / 10).
 - **Rapports — Excel** : les montants sont de vrais nombres (avec un format « 1 579 499 F »), donc modifiables et calculables. Chaque export PDF ou Excel est noté dans le journal d'audit.
+- **Historique** : seuls les calculs validés y figurent. Prix et marges comparés : ceux de la grille enregistrée du calcul, sinon ceux des marges actuelles. Évolution = variation du coût unitaire de revient.
 - **Simulations de prix** : une marge simulée par niveau remplace, le temps de la simulation, toutes les marges de ce niveau (catégorie et article compris) ; rien n'est enregistré.

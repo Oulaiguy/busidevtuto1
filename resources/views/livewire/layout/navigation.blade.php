@@ -39,6 +39,9 @@ new class extends Component
                         </x-nav-link>
                     @endcan
                     @can(\App\Enums\Permission::ViewReports->value)
+                        <x-nav-link :href="route('history.index')" :active="request()->routeIs('history.*')" wire:navigate>
+                            Historique
+                        </x-nav-link>
                         <x-nav-link :href="route('pricing.index')" :active="request()->routeIs('pricing.*')" wire:navigate>
                             Tarification
                         </x-nav-link>
@@ -105,6 +108,9 @@ new class extends Component
                 </x-responsive-nav-link>
             @endcan
             @can(\App\Enums\Permission::ViewReports->value)
+                <x-responsive-nav-link :href="route('history.index')" :active="request()->routeIs('history.*')" wire:navigate>
+                    Historique
+                </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('pricing.index')" :active="request()->routeIs('pricing.*')" wire:navigate>
                     Tarification
                 </x-responsive-nav-link>

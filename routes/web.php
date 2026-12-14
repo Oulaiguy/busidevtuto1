@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('containers/{container}/reports/{report}.{format}', [ReportController::class, 'show'])
         ->whereIn('format', ['html', 'pdf', 'xlsx'])
         ->name('containers.report');
+    Volt::route('history', 'pages.history.index')->middleware('can:reports.view')->name('history.index');
     Volt::route('pricing', 'pages.pricing.index')->middleware('can:reports.view')->name('pricing.index');
 
     Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
