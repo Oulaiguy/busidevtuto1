@@ -11,7 +11,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 7 | Versions de calcul : brouillon, validation, verrouillage, réouverture | ✅ partie serveur (écrans à faire) |
 | 2 | Authentification, rôles, gestion des utilisateurs, tableau de bord | ✅ |
 | 3 | Conteneurs : liste, fiche, statuts, archivage, fournisseurs | ✅ |
-| 4–5, 8–12 | Articles et cartons, dépenses, prix, assistant, rapports, production | ⏳ |
+| 4 | Articles et cartons (deux modes), quantités reçues et endommagées, import Excel | ✅ |
+| 5, 8–12 | Dépenses, prix, assistant, rapports, production | ⏳ |
 
 ## Installation
 
@@ -43,6 +44,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 | `app/Services/Users` | Comptes : administrateur initial, création, rôle, désactivation, au moins un administrateur actif. |
 | `resources/views/livewire/pages` | Écrans Livewire (Volt) : tableau de bord, utilisateurs, connexion. |
 | `app/Services/Containers` | Conteneurs : création, modification, statuts, archivage ; règles de validation de la fiche. |
+| `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
 | `app/Enums` | Statuts, méthodes de répartition, rôles et permissions (section 3). |
 | `database/seeders` | Rôles, catégories de dépenses, niveaux de clientèle, paramètres, démo. |
@@ -61,3 +63,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Statuts** : les cinq premiers statuts se choisissent à la main. « Calcul validé » vient uniquement de la validation d'un calcul, « Archivé » de l'archivage (administrateur). Passer à « Arrivé » ou au-delà renseigne la date d'arrivée si elle est vide ; « Réceptionné » renseigne la date de réception.
 - **Archivage** : le conteneur passe en lecture seule et disparaît de la liste par défaut ; le désarchivage rétablit le statut précédent.
 - **Taux de change** : en XOF le taux vaut toujours 1 ; sinon il est obligatoire et se saisit avec une virgule (655,957).
+- **Conteneur réceptionné** : on ne peut plus ajouter ni supprimer d'article, ni changer prix ou quantité commandée ; seules les quantités reçues, endommagées et les cartons se modifient.
+- **Catalogue partagé** : un article (référence) est commun à tous les conteneurs. Modifier sa désignation, sa catégorie ou son code SH depuis un conteneur met à jour le catalogue ; l'aperçu d'import le signale.
+- **Quantité reçue vide** : elle est considérée égale à la quantité commandée tant que la réception n'est pas saisie.
+- **Import Excel** : seules les lignes valides sont importées, toutes ensemble ou aucune ; les en-têtes sont reconnus sans accents ni majuscules ; « 20;18;25 » dans « Pièces par carton » crée des cartons variables.

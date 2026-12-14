@@ -82,12 +82,6 @@ new #[Layout('layouts.app')] class extends Component
                     Modifier
                 </a>
             @endcan
-            @can('archive', $container)
-                <x-danger-button wire:click="archive" wire:confirm="Archiver ce conteneur ? Il passera en lecture seule.">Archiver</x-danger-button>
-            @endcan
-            @can('unarchive', $container)
-                <x-secondary-button wire:click="unarchive" wire:confirm="Désarchiver ce conteneur ?">Désarchiver</x-secondary-button>
-            @endcan
         </div>
     </div>
 </x-slot>
@@ -149,6 +143,17 @@ new #[Layout('layouts.app')] class extends Component
                         <x-primary-button>Changer le statut</x-primary-button>
                     </form>
                 @endcan
+
+                @can('archive', $container)
+                    <div class="border-t border-gray-100 pt-4">
+                        <x-danger-button wire:click="archive" wire:confirm="Archiver ce conteneur ? Il passera en lecture seule.">Archiver</x-danger-button>
+                    </div>
+                @endcan
+                @can('unarchive', $container)
+                    <div class="border-t border-gray-100 pt-4">
+                        <x-secondary-button wire:click="unarchive" wire:confirm="Désarchiver ce conteneur ?">Désarchiver</x-secondary-button>
+                    </div>
+                @endcan
             </div>
         </div>
 
@@ -156,7 +161,9 @@ new #[Layout('layouts.app')] class extends Component
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-medium text-gray-900">Marchandises</h3>
                 <p class="mt-2 text-2xl font-semibold tabular-nums">{{ $container->items_count }} <span class="text-sm font-normal text-gray-500">article(s)</span></p>
-                <p class="mt-1 text-xs text-gray-400">Saisie des articles et des cartons : phase 4.</p>
+                <a href="{{ route('containers.items', $container) }}" wire:navigate class="mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-800">
+                    {{ auth()->user()->can('update', $container) ? 'Saisir les articles et les cartons →' : 'Voir les articles →' }}
+                </a>
             </div>
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-medium text-gray-900">Dépenses</h3>

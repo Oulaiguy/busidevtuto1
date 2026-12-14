@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Permission;
+use App\Services\Items\ItemImporter;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -10,6 +11,10 @@ Route::middleware('auth')->group(function () {
     Volt::route('dashboard', 'pages.dashboard')->name('dashboard');
 
     Route::view('profile', 'profile')->name('profile');
+
+    Route::get('containers/items-template', function (ItemImporter $importer) {
+        return response()->download($importer->template(), 'modele-articles-aci.xlsx')->deleteFileAfterSend();
+    })->middleware('can:create,App\\Models\\Container')->name('containers.items-template');
 
     Volt::route('containers', 'pages.containers.index')
         ->middleware('can:viewAny,App\\Models\\Container')
@@ -21,6 +26,7 @@ Route::middleware('auth')->group(function () {
     // sur une route Volt, le middleware « can » s'exécute avant la résolution du modèle.
     Volt::route('containers/{container}', 'pages.containers.show')->name('containers.show');
     Volt::route('containers/{container}/edit', 'pages.containers.form')->name('containers.edit');
+    Volt::route('containers/{container}/items', 'pages.containers.items')->name('containers.items');
 
     Volt::route('users', 'pages.users.index')
         ->middleware('can:'.Permission::ManageUsersAndSettings->value)
