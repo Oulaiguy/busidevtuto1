@@ -130,11 +130,13 @@ as_app php artisan optimize
 
 step "Serveur web (nginx)"
 sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__APP_DIR__|$APP_DIR|g" "$HERE/nginx.conf" > /etc/nginx/sites-available/aci
+# Serveur sans IPv6 : on n'écoute qu'en IPv4.
+[ -f /proc/net/if_inet6 ] || sed -i '/listen \[::\]/d' /etc/nginx/sites-available/aci
 ln -sf /etc/nginx/sites-available/aci /etc/nginx/sites-enabled/aci
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
 svc php8.3-fpm restart
-svc nginx reload
+svc nginx restart
 
 if [ "$HTTPS" = 1 ]; then
     step "Certificat HTTPS (Let's Encrypt) pour $DOMAIN"

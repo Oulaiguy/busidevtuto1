@@ -1,0 +1,18 @@
+# Essai d'ACI sur votre ordinateur : docker compose up, puis http://localhost:8000
+# (guide : docs/essai-local.md). Ce n'est pas une installation de production.
+services:
+  aci:
+    build: .
+    image: aci-essai
+    ports:
+      - "8000:8000"
+    environment:
+      APP_URL: http://localhost:8000
+      DEMO: "1"                                   # 0 : sans le conteneur de démonstration
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # facultatif : active l'assistant
+    volumes:
+      - aci-data:/data
+    restart: unless-stopped
+
+volumes:
+  aci-data:

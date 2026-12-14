@@ -19,6 +19,10 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 11 | Historique et comparaison (module 8), recette automatique des 14 critères (section 12.3), tests sur MySQL 8, cahier de recette manuelle ([docs/recette.md](docs/recette.md)) | ✅ automatique · ⏳ recette manuelle |
 | 12 | Mise en production : script d'installation Ubuntu 24.04 (nginx, PHP 8.3, MySQL 8, HTTPS Let's Encrypt, pare-feu), mises à jour, sauvegardes et restauration, `aci:verifier` ([docs/production.md](docs/production.md)) | ✅ prêt · ⏳ serveur à choisir |
 
+## Essai rapide (Docker)
+
+Pour essayer l'application sur un ordinateur avec Docker Desktop, sans rien installer d'autre : `docker compose up -d --build`, puis http://localhost:8000. Pas à pas : [docs/essai-local.md](docs/essai-local.md).
+
 ## Installation
 
 ```bash
