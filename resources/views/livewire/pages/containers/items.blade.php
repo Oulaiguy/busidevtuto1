@@ -191,8 +191,6 @@ new #[Layout('layouts.app')] class extends Component
                 'cartons' => $items->sum(fn ($i) => $i->cartonCount()),
                 'purchase' => $items->reduce(fn ($c, $i) => $c->plus($i->purchaseXof()), \Brick\Math\BigDecimal::zero()),
             ],
-            'cartonListTotal' => array_sum(array_filter(ItemRules::parseCartonList($this->cartonList), 'is_int')),
-            'cartonListCount' => count(ItemRules::parseCartonList($this->cartonList)),
         ];
     }
 
@@ -425,28 +423,27 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
 
                     @if ($form['carton_mode'] === 'uniform')
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4 items-end">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-4 items-end"
+                             x-data="{ total: '', calc() { const n = aci.parse($refs.count.value), p = aci.parse($refs.pieces.value); this.total = Number.isFinite(n) && Number.isFinite(p) ? '= ' + aci.fmt(n * p) + ' pièces' : ''; } }"
+                             x-init="calc()" x-on:input="calc()">
                             <div>
                                 <x-input-label for="uniform_carton_count" value="Nombre de cartons" />
-                                <x-text-input wire:model.live.debounce.300ms="form.uniform_carton_count" id="uniform_carton_count" inputmode="numeric" class="block mt-1 w-full tabular-nums" />
+                                <x-text-input wire:model="form.uniform_carton_count" x-ref="count" id="uniform_carton_count" inputmode="numeric" class="block mt-1 w-full tabular-nums" />
                                 <x-input-error :messages="$errors->get('form.uniform_carton_count')" class="mt-2" />
                             </div>
                             <div>
                                 <x-input-label for="uniform_pieces_per_carton" value="Pièces par carton" />
-                                <x-text-input wire:model.live.debounce.300ms="form.uniform_pieces_per_carton" id="uniform_pieces_per_carton" inputmode="numeric" class="block mt-1 w-full tabular-nums" />
+                                <x-text-input wire:model="form.uniform_pieces_per_carton" x-ref="pieces" id="uniform_pieces_per_carton" inputmode="numeric" class="block mt-1 w-full tabular-nums" />
                                 <x-input-error :messages="$errors->get('form.uniform_pieces_per_carton')" class="mt-2" />
                             </div>
-                            <p class="sm:col-span-2 text-sm text-gray-600 tabular-nums">
-                                @if (is_numeric($form['uniform_carton_count']) && is_numeric($form['uniform_pieces_per_carton']))
-                                    = {{ Format::number((int) $form['uniform_carton_count'] * (int) $form['uniform_pieces_per_carton']) }} pièces
-                                @endif
-                            </p>
+                            <p class="sm:col-span-2 text-sm text-gray-600 tabular-nums" x-text="total"></p>
                         </div>
                     @else
-                        <div>
+                        <div x-data="{ count: 0, total: 0, calc() { const l = aci.list($refs.list.value); this.count = l.length; this.total = l.reduce((s, v) => s + (Number.isInteger(+v) ? +v : 0), 0); } }"
+                             x-init="calc()" x-on:input="calc()">
                             <x-input-label for="cartonList" value="Pièces de chaque carton, dans l'ordre (séparées par des virgules ou des retours à la ligne)" />
-                            <textarea wire:model.live.debounce.300ms="cartonList" id="cartonList" rows="3" placeholder="20, 18, 25, 15, 22" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm font-mono text-sm"></textarea>
-                            <p class="mt-1 text-sm text-gray-600 tabular-nums">{{ $cartonListCount }} carton(s), {{ Format::number($cartonListTotal) }} pièces</p>
+                            <textarea wire:model="cartonList" x-ref="list" id="cartonList" rows="3" placeholder="20, 18, 25, 15, 22" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm font-mono text-sm"></textarea>
+                            <p class="mt-1 text-sm text-gray-600 tabular-nums"><span x-text="count"></span> carton(s), <span x-text="aci.fmt(total)"></span> pièces</p>
                             <x-input-error :messages="$errors->get('cartonList')" class="mt-2" />
                         </div>
                     @endif

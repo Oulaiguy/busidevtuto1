@@ -168,7 +168,9 @@ new #[Layout('layouts.app')] class extends Component
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <h3 class="font-medium text-gray-900">Dépenses</h3>
                 <p class="mt-2 text-2xl font-semibold tabular-nums">{{ $container->expenses_count }} <span class="text-sm font-normal text-gray-500">dépense(s)</span></p>
-                <p class="mt-1 text-xs text-gray-400">Saisie des dépenses : phase 5.</p>
+                <a href="{{ route('containers.expenses', $container) }}" wire:navigate class="mt-2 inline-block text-sm text-indigo-600 hover:text-indigo-800">
+                    {{ auth()->user()->can('manageExpenses', $container) ? 'Saisir les dépenses →' : 'Voir les dépenses →' }}
+                </a>
             </div>
         </div>
 

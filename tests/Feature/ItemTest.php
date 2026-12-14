@@ -173,7 +173,6 @@ test('écran : le comptable ajoute un article en mode variable, saisi à la fran
         ->set('form.quantity_ordered', '1 000')
         ->set('form.carton_mode', 'variable')
         ->set('cartonList', "500\n300, 200")
-        ->assertSee('3 carton(s)')
         ->call('save')
         ->assertHasNoErrors();
 

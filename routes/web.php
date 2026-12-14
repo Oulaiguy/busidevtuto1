@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\DocumentController;
 use App\Services\Items\ItemImporter;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -27,6 +28,9 @@ Route::middleware('auth')->group(function () {
     Volt::route('containers/{container}', 'pages.containers.show')->name('containers.show');
     Volt::route('containers/{container}/edit', 'pages.containers.form')->name('containers.edit');
     Volt::route('containers/{container}/items', 'pages.containers.items')->name('containers.items');
+    Volt::route('containers/{container}/expenses', 'pages.containers.expenses')->name('containers.expenses');
+
+    Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
 
     Volt::route('users', 'pages.users.index')
         ->middleware('can:'.Permission::ManageUsersAndSettings->value)

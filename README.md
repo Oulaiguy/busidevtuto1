@@ -12,7 +12,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 2 | Authentification, rôles, gestion des utilisateurs, tableau de bord | ✅ |
 | 3 | Conteneurs : liste, fiche, statuts, archivage, fournisseurs | ✅ |
 | 4 | Articles et cartons (deux modes), quantités reçues et endommagées, import Excel | ✅ |
-| 5, 8–12 | Dépenses, prix, assistant, rapports, production | ⏳ |
+| 5 | Dépenses et devises, méthodes de répartition, justificatifs | ✅ |
+| 7 (écrans), 8–12 | Répartition et validation à l'écran, prix, assistant, rapports, production | ⏳ |
 
 ## Installation
 
@@ -45,6 +46,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 | `resources/views/livewire/pages` | Écrans Livewire (Volt) : tableau de bord, utilisateurs, connexion. |
 | `app/Services/Containers` | Conteneurs : création, modification, statuts, archivage ; règles de validation de la fiche. |
 | `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
+| `app/Services/Expenses` | Dépenses : conversion XOF, contrôle des paramètres de répartition, justificatifs. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
 | `app/Enums` | Statuts, méthodes de répartition, rôles et permissions (section 3). |
 | `database/seeders` | Rôles, catégories de dépenses, niveaux de clientèle, paramètres, démo. |
@@ -67,3 +69,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Catalogue partagé** : un article (référence) est commun à tous les conteneurs. Modifier sa désignation, sa catégorie ou son code SH depuis un conteneur met à jour le catalogue ; l'aperçu d'import le signale.
 - **Quantité reçue vide** : elle est considérée égale à la quantité commandée tant que la réception n'est pas saisie.
 - **Import Excel** : seules les lignes valides sont importées, toutes ensemble ou aucune ; les en-têtes sont reconnus sans accents ni majuscules ; « 20;18;25 » dans « Pièces par carton » crée des cartons variables.
+- **Dépenses en devise** : le taux **et sa date** sont obligatoires (règle 8). Pour la devise du conteneur, le taux du conteneur est proposé.
+- **Contrôles à la saisie d'une dépense** : imputation directe dont les montants égalent la dépense, pourcentages et pondérations à exactement 100 %, articles du conteneur uniquement. Une base manquante (poids, volume) est signalée avant même le calcul.
+- **Saisie à l'écran** : les totaux et aperçus (montant en F CFA, total des pourcentages, nombre de pièces) sont calculés dans le navigateur ; le serveur recalcule et contrôle tout à l'enregistrement.
+- **Justificatifs** : fichiers privés (PDF ou image, 10 Mo au plus), téléchargeables seulement par qui peut voir le conteneur.
