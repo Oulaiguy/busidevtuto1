@@ -17,7 +17,7 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 9 | Assistant intelligent : discussion depuis chaque écran, 17 outils, propositions à confirmer, pièces jointes | ✅ |
 | 10 | Huit rapports en impression directe, PDF et Excel, avec version du calcul, date et validateur | ✅ |
 | 11 | Historique et comparaison (module 8), recette automatique des 14 critères (section 12.3), tests sur MySQL 8, cahier de recette manuelle ([docs/recette.md](docs/recette.md)) | ✅ automatique · ⏳ recette manuelle |
-| 12 | Mise en production : serveur, HTTPS, sauvegardes | ⏳ |
+| 12 | Mise en production : script d'installation Ubuntu 24.04 (nginx, PHP 8.3, MySQL 8, HTTPS Let's Encrypt, pare-feu), mises à jour, sauvegardes et restauration, `aci:verifier` ([docs/production.md](docs/production.md)) | ✅ prêt · ⏳ serveur à choisir |
 
 ## Installation
 
@@ -66,6 +66,7 @@ Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les 
 | `app/Assistant` | **Assistant** : boucle d'appels au modèle (`Assistant`), client Claude (`ClaudeModel`), outils par spécialité (`Tools/`, `ToolRegistry`). Les outils appellent les mêmes services que les écrans. |
 | `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
 | `app/Reports` | **Rapports** : contenu des 8 documents (`ReportBuilder`), rendu Excel (`ExcelRenderer`) ; la vue `reports/document` sert à l'impression et au PDF (dompdf). |
+| `deploy/` | **Production** : `install.sh` (serveur neuf), `deploy.sh` (mise à jour), `backup.sh` / `restore.sh`, modèles nginx et PHP. |
 | `app/Services/History` | **Historique et comparaison** : chiffres par pièce d'un calcul, comparaison de deux conteneurs par référence article, historique d'un article. Utilisé par l'écran Historique et par l'assistant. |
 | `app/Services/Expenses` | Dépenses : conversion XOF, contrôle des paramètres de répartition, justificatifs. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
