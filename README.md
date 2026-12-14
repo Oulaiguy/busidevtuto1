@@ -14,7 +14,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 5 | Dépenses et devises, méthodes de répartition, justificatifs | ✅ |
 | 7 | Contrôle du conteneur, calcul, répartition détaillée, validation, réouverture, versions | ✅ |
 | 8 | Prix de vente par niveau, marges (niveau, catégorie, article), arrondi, grille enregistrée, scénarios de rentabilité | ✅ |
-| 9–12 | Assistant, rapports, production | ⏳ |
+| 9 | Assistant intelligent : discussion depuis chaque écran, 17 outils, propositions à confirmer, pièces jointes | ✅ |
+| 10–12 | Rapports Excel et PDF, recette, production | ⏳ |
 
 ## Installation
 
@@ -35,6 +36,18 @@ Comptes de démo (mot de passe `password`) : `admin@aci.test`, `accountant@aci.t
 
 Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 
+### Assistant (facultatif)
+
+L'assistant appelle l'API Claude d'Anthropic. Renseigner la clé dans `.env` (jamais dans le code) :
+
+```bash
+ANTHROPIC_API_KEY=...          # clé créée sur console.anthropic.com
+ANTHROPIC_MODEL=claude-opus-5-5
+ANTHROPIC_EFFORT=medium        # low | medium | high : profondeur de réflexion (coût et délai)
+```
+
+Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les fonctions restent disponibles par les écrans.
+
 ## Organisation du code
 
 | Dossier | Rôle |
@@ -46,6 +59,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 | `app/Services/Users` | Comptes : administrateur initial, création, rôle, désactivation, au moins un administrateur actif. |
 | `resources/views/livewire/pages` | Écrans Livewire (Volt) : tableau de bord, utilisateurs, connexion. |
 | `app/Services/Containers` | Conteneurs : création, modification, statuts, archivage ; règles de validation de la fiche. |
+| `app/Assistant` | **Assistant** : boucle d'appels au modèle (`Assistant`), client Claude (`ClaudeModel`), outils par spécialité (`Tools/`, `ToolRegistry`). Les outils appellent les mêmes services que les écrans. |
 | `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
 | `app/Services/Expenses` | Dépenses : conversion XOF, contrôle des paramètres de répartition, justificatifs. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
@@ -83,3 +97,9 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Grille tarifaire** : elle s'enregistre seulement sur un calcul validé ; sur un brouillon, les prix sont affichés comme estimation. Un prix sous le coût exige une case de confirmation.
 - **Rentabilité prévisionnelle** : toutes les pièces vendables vendues aux prix retenus ; le coût est le coût total du conteneur (pièces endommagées comprises). Prix par carton = prix unitaire × pièces du carton (cartons uniformes).
 - **Droits sur les prix** : administrateur, comptable et commercial modifient marges, niveaux et arrondi ; le lecteur consulte.
+- **Assistant — confirmation** : les outils d'écriture (créer un conteneur, un article, une dépense, saisir des cartons, importer un fichier, lancer ou valider un calcul, définir une marge) préparent une proposition affichée avec Confirmer / Refuser ; l'enregistrement se fait au clic, avec les droits de l'utilisateur à ce moment-là. Lancer un calcul crée un brouillon : il passe donc aussi par une confirmation.
+- **Assistant — limites** : il ne supprime rien, ne rouvre pas un calcul validé et ne modifie pas un conteneur verrouillé (outils absents ou refusés). Le lecteur l'utilise en lecture seule.
+- **Assistant — chiffres** : tous les montants sont formatés par l'application et cités tels quels ; chaque résultat d'outil indique le conteneur, la version de calcul et son statut, et le lien de l'écran.
+- **Assistant — données transmises** : seules les données demandées par la demande passent au fournisseur d'IA. Un PDF ou une image joints sont transmis (pour lire une facture) ; un fichier Excel ne l'est pas : il est lu par l'importeur de l'application.
+- **Assistant — modèle** : Claude Opus 5.5, réflexion adaptative, effort réglable, repli automatique côté serveur si une demande est déclinée, mise en cache des consignes et des outils.
+- **Simulations de prix** : une marge simulée par niveau remplace, le temps de la simulation, toutes les marges de ce niveau (catégorie et article compris) ; rien n'est enregistré.

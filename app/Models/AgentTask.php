@@ -10,12 +10,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AgentTask extends Model
 {
-    protected $fillable = ['message_id', 'tool', 'parameters', 'result', 'status', 'confirmed_by', 'confirmed_at'];
+    protected $fillable = ['message_id', 'tool_use_id', 'tool', 'parameters', 'preview', 'result', 'status', 'confirmed_by', 'confirmed_at'];
 
     protected function casts(): array
     {
         return [
             'parameters' => 'array',
+            'preview' => 'array',
             'result' => 'array',
             'confirmed_at' => 'datetime',
         ];

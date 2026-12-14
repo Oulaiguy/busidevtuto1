@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+/* Réponses de l'assistant (Markdown). */
+.aci-md p + p, .aci-md p + ul, .aci-md ul + p, .aci-md p + ol, .aci-md table + p, .aci-md p + table { margin-top: 0.5rem; }
+.aci-md ul { list-style: disc; padding-left: 1.25rem; }
+.aci-md ol { list-style: decimal; padding-left: 1.25rem; }
+.aci-md a { color: #4f46e5; text-decoration: underline; }
+.aci-md strong { font-weight: 600; }
+.aci-md table { width: 100%; font-size: 0.75rem; border-collapse: collapse; margin-top: 0.5rem; }
+.aci-md th, .aci-md td { border: 1px solid #e5e7eb; padding: 0.25rem 0.4rem; text-align: left; }
+.aci-md th { background: #f9fafb; font-weight: 500; }
+.aci-md h1, .aci-md h2, .aci-md h3 { font-weight: 600; margin-top: 0.5rem; }
+.aci-md code { font-size: 0.75rem; background: #e5e7eb; padding: 0 0.2rem; border-radius: 0.2rem; }

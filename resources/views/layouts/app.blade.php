@@ -32,5 +32,11 @@
                 {{ $slot }}
             </main>
         </div>
+
+        @auth
+            @if (\App\Assistant\Assistant::canUse(auth()->user()))
+                <livewire:assistant.panel />
+            @endif
+        @endauth
     </body>
 </html>

@@ -131,13 +131,7 @@ new #[Layout('layouts.app')] class extends Component
 
     private function suggestReference(): string
     {
-        $prefix = 'CONT-'.now()->format('Y').'-';
-        $last = Container::withTrashed()->where('internal_reference', 'like', $prefix.'%')
-            ->pluck('internal_reference')
-            ->map(fn ($r) => (int) substr($r, strlen($prefix)))
-            ->max() ?? 0;
-
-        return $prefix.str_pad((string) ($last + 1), 3, '0', STR_PAD_LEFT);
+        return ContainerService::suggestReference();
     }
 }; ?>
 

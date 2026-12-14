@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Assistant (phase 9). La clé reste dans l'environnement du serveur, jamais dans le code.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+        'effort' => env('ANTHROPIC_EFFORT', 'medium'),
+        'timeout' => (float) env('ANTHROPIC_TIMEOUT', 120),
+    ],
+
 ];

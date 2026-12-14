@@ -17,6 +17,18 @@ final class ContainerService
     /**
      * @param  array<string, mixed>  $data  Champs validés de la fiche
      */
+    /** Prochaine référence interne libre : CONT-2026-001, -002… */
+    public static function suggestReference(): string
+    {
+        $prefix = 'CONT-'.now()->format('Y').'-';
+        $last = Container::withTrashed()->where('internal_reference', 'like', $prefix.'%')
+            ->pluck('internal_reference')
+            ->map(fn ($r) => (int) substr($r, strlen($prefix)))
+            ->max() ?? 0;
+
+        return $prefix.str_pad((string) ($last + 1), 3, '0', STR_PAD_LEFT);
+    }
+
     public function create(User $actor, array $data): Container
     {
         return Container::create([
