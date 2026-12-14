@@ -26,6 +26,11 @@ class User extends Authenticatable
         'is_active',
     ];
 
+    /** Valeurs par défaut, identiques à celles de la base. */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     /**
      * The attributes that should be hidden for serialization.
      *
