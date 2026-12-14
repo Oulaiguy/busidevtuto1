@@ -102,18 +102,36 @@ final class CostingEngine
             );
         }
 
-        $inputs = [
-            'items' => array_map(fn (ItemInput $i) => $i->toArray(), $items),
-            'expenses' => array_map(fn (ExpenseInput $e) => $e->toArray(), $expenses),
-        ];
+        ['inputs' => $inputs, 'hash' => $hash] = self::fingerprint($items, $expenses);
 
         return new CalculationResult(
             allocations: $allocations,
             landedCosts: $landedCosts,
             nonIncorporableExpenseIds: $nonIncorporable,
             inputs: $inputs,
-            inputsHash: hash('sha256', json_encode($inputs, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
+            inputsHash: $hash,
         );
+    }
+
+    /**
+     * Entrées normalisées et leur empreinte SHA-256 : deux jeux d'entrées identiques
+     * ont la même empreinte. Sert à savoir si un calcul est encore à jour.
+     *
+     * @param  list<ItemInput>  $items
+     * @param  list<ExpenseInput>  $expenses
+     * @return array{inputs: array<string, mixed>, hash: string}
+     */
+    public static function fingerprint(array $items, array $expenses): array
+    {
+        $inputs = [
+            'items' => array_map(fn (ItemInput $i) => $i->toArray(), $items),
+            'expenses' => array_map(fn (ExpenseInput $e) => $e->toArray(), $expenses),
+        ];
+
+        return [
+            'inputs' => $inputs,
+            'hash' => hash('sha256', json_encode($inputs, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
+        ];
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Models\Container;
 use App\Models\CostCalculation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -60,12 +61,38 @@ final class CostCalculationService
     }
 
     /**
+     * Le calcul a-t-il été fait sur les données actuelles du conteneur ?
+     * (Un article ou une dépense modifié depuis change l'empreinte des entrées.)
+     */
+    public function isUpToDate(CostCalculation $calculation): bool
+    {
+        ['items' => $items, 'expenses' => $expenses] = $this->inputs->build($calculation->container->fresh());
+
+        return CostingEngine::fingerprint($items, $expenses)['hash'] === $calculation->inputs_hash;
+    }
+
+    /**
      * Valide un brouillon : la version et le conteneur sont verrouillés.
+     *
+     * Conditions : conteneur réceptionné (les quantités vendables sont connues)
+     * et brouillon calculé sur les données actuelles.
      */
     public function validate(CostCalculation $calculation, User $user): CostCalculation
     {
         if ($calculation->status !== CalculationStatus::Draft) {
             throw new LogicException('Seul un brouillon peut être validé.');
+        }
+
+        $container = $calculation->container;
+        if ($container->status !== ContainerStatus::Received) {
+            throw ValidationException::withMessages([
+                'calculation' => "Le conteneur doit être « Réceptionné » pour valider un calcul : les quantités reçues et endommagées doivent être saisies (statut actuel : {$container->status->label()}).",
+            ]);
+        }
+        if (! $this->isUpToDate($calculation)) {
+            throw ValidationException::withMessages([
+                'calculation' => 'Les articles ou les dépenses ont changé depuis ce calcul : relancez le calcul avant de le valider.',
+            ]);
         }
 
         return DB::transaction(function () use ($calculation, $user) {
@@ -90,13 +117,17 @@ final class CostCalculationService
      */
     public function reopen(Container $container, User $user, string $reason): void
     {
+        if (trim($reason) === '') {
+            throw ValidationException::withMessages(['reason' => 'Indiquez le motif de la réouverture.']);
+        }
+
         $validated = $container->validatedCalculation;
         if ($validated === null) {
             throw new LogicException("Ce conteneur n'a pas de calcul validé.");
         }
 
         DB::transaction(function () use ($container, $validated, $user, $reason) {
-            $validated->update(['status' => CalculationStatus::Superseded]);
+            $validated->update(['status' => CalculationStatus::Superseded, 'reopen_reason' => trim($reason)]);
             $container->update(['status' => ContainerStatus::Received]);
 
             activity('finance')->performedOn($validated)->causedBy($user)

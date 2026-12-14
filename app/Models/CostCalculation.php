@@ -43,7 +43,8 @@ class CostCalculation extends Model
             }
 
             $dirty = array_values(array_diff(array_keys($calculation->getDirty()), ['updated_at']));
-            $isSupersede = $dirty === ['status'] && $calculation->status === CalculationStatus::Superseded;
+            $isSupersede = $calculation->status === CalculationStatus::Superseded
+                && array_diff($dirty, ['status', 'reopen_reason']) === [];
 
             if (! $isSupersede) {
                 throw new LogicException('Un calcul validé ne peut pas être modifié : créez une nouvelle version.');

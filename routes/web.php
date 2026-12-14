@@ -29,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Volt::route('containers/{container}/edit', 'pages.containers.form')->name('containers.edit');
     Volt::route('containers/{container}/items', 'pages.containers.items')->name('containers.items');
     Volt::route('containers/{container}/expenses', 'pages.containers.expenses')->name('containers.expenses');
+    Volt::route('containers/{container}/calculation', 'pages.containers.calculation')->name('containers.calculation');
 
     Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
 

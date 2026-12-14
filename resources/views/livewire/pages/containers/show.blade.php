@@ -175,12 +175,15 @@ new #[Layout('layouts.app')] class extends Component
         </div>
 
         <div class="bg-white shadow-sm sm:rounded-lg">
-            <div class="px-6 py-4 border-b border-gray-100">
+            <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-medium text-gray-900">Versions de calcul</h3>
+                <a href="{{ route('containers.calculation', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">
+                    {{ auth()->user()->can('runCalculation', $container) ? 'Contrôler et calculer le coût de revient →' : 'Voir le coût de revient →' }}
+                </a>
             </div>
             @forelse ($container->calculations as $calculation)
                 <div class="px-6 py-3 flex flex-wrap justify-between gap-2 text-sm border-b border-gray-50 last:border-0">
-                    <span>Version {{ $calculation->version }} · {{ $calculation->status->label() }}</span>
+                    <a href="{{ route('containers.calculation', ['container' => $container, 'version' => $calculation->version]) }}" wire:navigate class="text-indigo-600 hover:text-indigo-800">Version {{ $calculation->version }} · {{ $calculation->status->label() }}</a>
                     <span class="tabular-nums">{{ Format::xof($calculation->total_cost_xof) }}</span>
                     <span class="text-gray-500">
                         @if ($calculation->validated_at)

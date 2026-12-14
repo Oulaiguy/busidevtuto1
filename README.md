@@ -8,12 +8,12 @@ Application web qui calcule le coût de revient réel de chaque article importé
 |---|---|---|
 | 1 | Installation, base de données, modèles, données de départ, tests | ✅ |
 | 6 | Moteur de calcul (cas de la section 8 retrouvé au franc près) | ✅ |
-| 7 | Versions de calcul : brouillon, validation, verrouillage, réouverture | ✅ partie serveur (écrans à faire) |
 | 2 | Authentification, rôles, gestion des utilisateurs, tableau de bord | ✅ |
 | 3 | Conteneurs : liste, fiche, statuts, archivage, fournisseurs | ✅ |
 | 4 | Articles et cartons (deux modes), quantités reçues et endommagées, import Excel | ✅ |
 | 5 | Dépenses et devises, méthodes de répartition, justificatifs | ✅ |
-| 7 (écrans), 8–12 | Répartition et validation à l'écran, prix, assistant, rapports, production | ⏳ |
+| 7 | Contrôle du conteneur, calcul, répartition détaillée, validation, réouverture, versions | ✅ |
+| 8–12 | Prix de vente, assistant, rapports, production | ⏳ |
 
 ## Installation
 
@@ -73,3 +73,7 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Contrôles à la saisie d'une dépense** : imputation directe dont les montants égalent la dépense, pourcentages et pondérations à exactement 100 %, articles du conteneur uniquement. Une base manquante (poids, volume) est signalée avant même le calcul.
 - **Saisie à l'écran** : les totaux et aperçus (montant en F CFA, total des pourcentages, nombre de pièces) sont calculés dans le navigateur ; le serveur recalcule et contrôle tout à l'enregistrement.
 - **Justificatifs** : fichiers privés (PDF ou image, 10 Mo au plus), téléchargeables seulement par qui peut voir le conteneur.
+- **Calcul avant réception** : permis (avec un avertissement) pour avoir une estimation ; la **validation** exige le statut « Réceptionné ».
+- **Brouillon périmé** : si un article ou une dépense change après le calcul, la validation est refusée tant que le calcul n'est pas relancé (comparaison de l'empreinte des entrées).
+- **Réouverture** : administrateur seulement, avec un motif obligatoire, conservé sur la version remplacée et dans le journal d'audit. Le conteneur repasse « Réceptionné » ; le calcul suivant crée une nouvelle version.
+- **Coût par carton** : coût unitaire × pièces du carton, arrondi au franc ; en cartons variables, on affiche la fourchette.
