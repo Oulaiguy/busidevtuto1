@@ -111,7 +111,8 @@ fi
 
 step "Dépendances PHP et construction de l'interface"
 cd "$APP_DIR"
-as_app() { sudo -u "$APP_USER" -H "$@"; }
+# Les réglages de proxy et de certificats éventuels du serveur sont conservés.
+as_app() { sudo -u "$APP_USER" -H --preserve-env=HTTPS_PROXY,HTTP_PROXY,https_proxy,http_proxy,NO_PROXY,SSL_CERT_FILE,NODE_EXTRA_CA_CERTS "$@"; }
 as_app composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 grep -q "^APP_KEY=base64" "$ENV_FILE" || as_app php artisan key:generate --force
 as_app npm ci --no-audit --no-fund
