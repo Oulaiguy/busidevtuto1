@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Brick\Math\BigDecimal;
+
 /**
  * Lecture des nombres saisis à la française : « 1 200,50 », « 655,957 », « 1.200,50 ».
  */
@@ -47,5 +49,21 @@ final class Numbers
 
         // Une cellule Excel arrive en float : on garde 10 décimales significatives au plus.
         return rtrim(rtrim(number_format($value, 10, '.', ''), '0'), '.');
+    }
+
+    /**
+     * « 15 » ou « 12,5 % » → fraction « 0.15 » / « 0.125 » ; null si vide ; false si illisible.
+     */
+    public static function percentToFraction(mixed $value): string|false|null
+    {
+        $clean = self::normalize(is_string($value) ? str_replace('%', '', $value) : $value);
+        if ($clean === null) {
+            return null;
+        }
+        if (! is_numeric($clean)) {
+            return false;
+        }
+
+        return (string) BigDecimal::of($clean)->dividedBy(100, 6)->strippedOfTrailingZeros();
     }
 }

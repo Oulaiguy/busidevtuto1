@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Volt::route('containers/{container}/items', 'pages.containers.items')->name('containers.items');
     Volt::route('containers/{container}/expenses', 'pages.containers.expenses')->name('containers.expenses');
     Volt::route('containers/{container}/calculation', 'pages.containers.calculation')->name('containers.calculation');
+    Volt::route('containers/{container}/prices', 'pages.containers.prices')->name('containers.prices');
+    Volt::route('pricing', 'pages.pricing.index')->middleware('can:reports.view')->name('pricing.index');
 
     Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
 

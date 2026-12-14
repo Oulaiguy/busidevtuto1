@@ -13,7 +13,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 4 | Articles et cartons (deux modes), quantités reçues et endommagées, import Excel | ✅ |
 | 5 | Dépenses et devises, méthodes de répartition, justificatifs | ✅ |
 | 7 | Contrôle du conteneur, calcul, répartition détaillée, validation, réouverture, versions | ✅ |
-| 8–12 | Prix de vente, assistant, rapports, production | ⏳ |
+| 8 | Prix de vente par niveau, marges (niveau, catégorie, article), arrondi, grille enregistrée, scénarios de rentabilité | ✅ |
+| 9–12 | Assistant, rapports, production | ⏳ |
 
 ## Installation
 
@@ -77,3 +78,8 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Brouillon périmé** : si un article ou une dépense change après le calcul, la validation est refusée tant que le calcul n'est pas relancé (comparaison de l'empreinte des entrées).
 - **Réouverture** : administrateur seulement, avec un motif obligatoire, conservé sur la version remplacée et dans le journal d'audit. Le conteneur repasse « Réceptionné » ; le calcul suivant crée une nouvelle version.
 - **Coût par carton** : coût unitaire × pièces du carton, arrondi au franc ; en cartons variables, on affiche la fourchette.
+- **Prix retenu** : le prix arrondi quand un pas d'arrondi est choisi (25 F supérieurs par défaut), sinon le prix théorique ; les deux sont enregistrés dans la grille.
+- **Marge propre d'un article** : elle vaut pour cet article dans tous les conteneurs (comme la marge d'une catégorie). Marges admises : de −90 % à +1 000 %.
+- **Grille tarifaire** : elle s'enregistre seulement sur un calcul validé ; sur un brouillon, les prix sont affichés comme estimation. Un prix sous le coût exige une case de confirmation.
+- **Rentabilité prévisionnelle** : toutes les pièces vendables vendues aux prix retenus ; le coût est le coût total du conteneur (pièces endommagées comprises). Prix par carton = prix unitaire × pièces du carton (cartons uniformes).
+- **Droits sur les prix** : administrateur, comptable et commercial modifient marges, niveaux et arrondi ; le lecteur consulte.

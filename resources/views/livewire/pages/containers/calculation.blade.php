@@ -276,6 +276,9 @@ new #[Layout('layouts.app')] class extends Component
                                 Valider le calcul
                             </x-primary-button>
                         @endif
+                        @if ($selected->status !== CalculationStatus::Superseded)
+                            <a href="{{ route('containers.prices', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">Prix de vente et rentabilité →</a>
+                        @endif
                         @if ($selected->status === CalculationStatus::Validated && $can['reopen'])
                             <x-secondary-button wire:click="$toggle('reopening')">Rouvrir le calcul</x-secondary-button>
                         @endif

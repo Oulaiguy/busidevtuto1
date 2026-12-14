@@ -180,6 +180,9 @@ new #[Layout('layouts.app')] class extends Component
                 <a href="{{ route('containers.calculation', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">
                     {{ auth()->user()->can('runCalculation', $container) ? 'Contrôler et calculer le coût de revient →' : 'Voir le coût de revient →' }}
                 </a>
+                @if ($container->calculations->isNotEmpty())
+                    <a href="{{ route('containers.prices', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">Prix de vente et rentabilité →</a>
+                @endif
             </div>
             @forelse ($container->calculations as $calculation)
                 <div class="px-6 py-3 flex flex-wrap justify-between gap-2 text-sm border-b border-gray-50 last:border-0">

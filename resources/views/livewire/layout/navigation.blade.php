@@ -38,6 +38,11 @@ new class extends Component
                             Conteneurs
                         </x-nav-link>
                     @endcan
+                    @can(\App\Enums\Permission::ViewReports->value)
+                        <x-nav-link :href="route('pricing.index')" :active="request()->routeIs('pricing.*')" wire:navigate>
+                            Tarification
+                        </x-nav-link>
+                    @endcan
                     @can(\App\Enums\Permission::ManageUsersAndSettings->value)
                         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')" wire:navigate>
                             Utilisateurs
@@ -97,6 +102,11 @@ new class extends Component
             @can('viewAny', \App\Models\Container::class)
                 <x-responsive-nav-link :href="route('containers.index')" :active="request()->routeIs('containers.*')" wire:navigate>
                     Conteneurs
+                </x-responsive-nav-link>
+            @endcan
+            @can(\App\Enums\Permission::ViewReports->value)
+                <x-responsive-nav-link :href="route('pricing.index')" :active="request()->routeIs('pricing.*')" wire:navigate>
+                    Tarification
                 </x-responsive-nav-link>
             @endcan
             @can(\App\Enums\Permission::ManageUsersAndSettings->value)
