@@ -32,6 +32,14 @@ final class Format
         return ($negative ? '−' : '').$int.($decimals > 0 ? ','.$dec : '');
     }
 
+    /** Taux de change sans zéros inutiles : « 655,957 ». */
+    public static function rate(BigDecimal|string $rate): string
+    {
+        $rate = BigDecimal::of($rate)->strippedOfTrailingZeros();
+
+        return self::number($rate, max(0, $rate->getScale()));
+    }
+
     public static function percent(BigDecimal|string $fraction, int $decimals = 0): string
     {
         return self::number(BigDecimal::of($fraction)->multipliedBy(100), $decimals).self::THOUSANDS.'%';

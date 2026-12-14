@@ -28,6 +28,40 @@ enum ContainerStatus: string
         };
     }
 
+    /**
+     * Statuts que l'utilisateur choisit lui-même. « Calcul validé » vient de la validation
+     * d'un calcul, « Archivé » de l'archivage.
+     *
+     * @return list<self>
+     */
+    public static function manual(): array
+    {
+        return [self::Preparing, self::Shipping, self::Arrived, self::Clearing, self::Received];
+    }
+
+    /** Ce qui est possible dans ce statut (tableau du module 2). */
+    public function description(): string
+    {
+        return match ($this) {
+            self::Received => 'Saisie des quantités reçues et endommagées',
+            self::Validated => 'Données verrouillées ; réouverture par un administrateur (nouvelle version)',
+            self::Archived => 'Lecture seule',
+            default => 'Toute saisie',
+        };
+    }
+
+    /** Couleur du badge d'affichage. */
+    public function color(): string
+    {
+        return match ($this) {
+            self::Preparing => 'gray',
+            self::Shipping, self::Arrived, self::Clearing => 'blue',
+            self::Received => 'amber',
+            self::Validated => 'green',
+            self::Archived => 'slate',
+        };
+    }
+
     /** Les données du conteneur sont-elles modifiables dans ce statut ? */
     public function isEditable(): bool
     {

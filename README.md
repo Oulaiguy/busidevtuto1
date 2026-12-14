@@ -10,7 +10,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 6 | Moteur de calcul (cas de la section 8 retrouvé au franc près) | ✅ |
 | 7 | Versions de calcul : brouillon, validation, verrouillage, réouverture | ✅ partie serveur (écrans à faire) |
 | 2 | Authentification, rôles, gestion des utilisateurs, tableau de bord | ✅ |
-| 3–5, 8–12 | Écrans conteneurs, articles, dépenses, prix, assistant, rapports, production | ⏳ |
+| 3 | Conteneurs : liste, fiche, statuts, archivage, fournisseurs | ✅ |
+| 4–5, 8–12 | Articles et cartons, dépenses, prix, assistant, rapports, production | ⏳ |
 
 ## Installation
 
@@ -41,6 +42,8 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 | `app/Models` | Modèles Eloquent ; les données financières sont tracées dans le journal d'audit. |
 | `app/Services/Users` | Comptes : administrateur initial, création, rôle, désactivation, au moins un administrateur actif. |
 | `resources/views/livewire/pages` | Écrans Livewire (Volt) : tableau de bord, utilisateurs, connexion. |
+| `app/Services/Containers` | Conteneurs : création, modification, statuts, archivage ; règles de validation de la fiche. |
+| `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
 | `app/Enums` | Statuts, méthodes de répartition, rôles et permissions (section 3). |
 | `database/seeders` | Rôles, catégories de dépenses, niveaux de clientèle, paramètres, démo. |
 | `tests/Unit` | Cas de référence de la section 8 et règles de gestion du moteur. |
@@ -55,3 +58,6 @@ Lancer en local : `php artisan serve`, puis ouvrir http://127.0.0.1:8000.
 - **Prix théorique** : coût unitaire à 4 décimales × (1 + marge), arrondi au centime ; c'est ce qui redonne les prix de la section 8.3.
 - **Méthode combinée** : part exacte = Σ pondération × (base de l'article ÷ total de la base), puis plus fort reste sur le total.
 - **Accès** : un compte désactivé ne peut plus se connecter et il est déconnecté à sa requête suivante. Un utilisateur ne peut ni supprimer son compte, ni changer son propre rôle, ni se désactiver.
+- **Statuts** : les cinq premiers statuts se choisissent à la main. « Calcul validé » vient uniquement de la validation d'un calcul, « Archivé » de l'archivage (administrateur). Passer à « Arrivé » ou au-delà renseigne la date d'arrivée si elle est vide ; « Réceptionné » renseigne la date de réception.
+- **Archivage** : le conteneur passe en lecture seule et disparaît de la liste par défaut ; le désarchivage rétablit le statut précédent.
+- **Taux de change** : en XOF le taux vaut toujours 1 ; sinon il est obligatoire et se saisit avec une virgule (655,957).

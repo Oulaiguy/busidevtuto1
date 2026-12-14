@@ -20,7 +20,7 @@ class Container extends Model
         'number', 'internal_reference', 'supplier_id', 'origin_country',
         'ordered_at', 'arrived_at', 'received_at',
         'currency', 'exchange_rate', 'exchange_rate_date',
-        'status', 'notes', 'created_by',
+        'status', 'status_before_archive', 'notes', 'created_by',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class Container extends Model
             'exchange_rate_date' => 'date',
             'exchange_rate' => 'decimal:6',
             'status' => ContainerStatus::class,
+            'status_before_archive' => ContainerStatus::class,
         ];
     }
 

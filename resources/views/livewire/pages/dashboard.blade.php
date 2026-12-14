@@ -27,6 +27,7 @@ new #[Layout('layouts.app')] class extends Component
                 ['label' => 'Coût total des importations', 'value' => Format::xof((clone $validated)->sum('total_cost_xof'))],
             ],
             'pending' => Container::query()
+                ->where('status', '!=', \App\Enums\ContainerStatus::Archived)
                 ->whereDoesntHave('calculations', fn ($q) => $q->where('status', CalculationStatus::Validated))
                 ->latest()
                 ->limit(10)
@@ -64,8 +65,10 @@ new #[Layout('layouts.app')] class extends Component
             </div>
             @forelse ($pending as $container)
                 <div class="px-5 py-3 flex justify-between text-sm border-b border-gray-50 last:border-0">
-                    <span>{{ $container->internal_reference }} · {{ $container->number }}</span>
-                    <span class="text-gray-500">{{ $container->status->label() }}</span>
+                    <a href="{{ route('containers.show', $container) }}" wire:navigate class="text-indigo-600 hover:text-indigo-800">
+                        {{ $container->internal_reference }} · {{ $container->number }}
+                    </a>
+                    <x-status-badge :status="$container->status" />
                 </div>
             @empty
                 <p class="px-5 py-4 text-sm text-gray-500">Aucun.</p>

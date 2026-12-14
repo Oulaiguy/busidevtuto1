@@ -33,6 +33,11 @@ new class extends Component
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @can('viewAny', \App\Models\Container::class)
+                        <x-nav-link :href="route('containers.index')" :active="request()->routeIs('containers.*')" wire:navigate>
+                            Conteneurs
+                        </x-nav-link>
+                    @endcan
                     @can(\App\Enums\Permission::ManageUsersAndSettings->value)
                         <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')" wire:navigate>
                             Utilisateurs
@@ -89,6 +94,11 @@ new class extends Component
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @can('viewAny', \App\Models\Container::class)
+                <x-responsive-nav-link :href="route('containers.index')" :active="request()->routeIs('containers.*')" wire:navigate>
+                    Conteneurs
+                </x-responsive-nav-link>
+            @endcan
             @can(\App\Enums\Permission::ManageUsersAndSettings->value)
                 <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')" wire:navigate>
                     Utilisateurs
