@@ -183,6 +183,9 @@ new #[Layout('layouts.app')] class extends Component
                 @if ($container->calculations->isNotEmpty())
                     <a href="{{ route('containers.prices', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">Prix de vente et rentabilité →</a>
                 @endif
+                @can('reports.view')
+                    <a href="{{ route('containers.reports', $container) }}" wire:navigate class="text-sm text-indigo-600 hover:text-indigo-800">Documents et rapports →</a>
+                @endcan
             </div>
             @forelse ($container->calculations as $calculation)
                 <div class="px-6 py-3 flex flex-wrap justify-between gap-2 text-sm border-b border-gray-50 last:border-0">

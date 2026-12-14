@@ -15,7 +15,8 @@ Application web qui calcule le coût de revient réel de chaque article importé
 | 7 | Contrôle du conteneur, calcul, répartition détaillée, validation, réouverture, versions | ✅ |
 | 8 | Prix de vente par niveau, marges (niveau, catégorie, article), arrondi, grille enregistrée, scénarios de rentabilité | ✅ |
 | 9 | Assistant intelligent : discussion depuis chaque écran, 17 outils, propositions à confirmer, pièces jointes | ✅ |
-| 10–12 | Rapports Excel et PDF, recette, production | ⏳ |
+| 10 | Huit rapports en impression directe, PDF et Excel, avec version du calcul, date et validateur | ✅ |
+| 11–12 | Recette, mise en production | ⏳ |
 
 ## Installation
 
@@ -61,6 +62,7 @@ Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les 
 | `app/Services/Containers` | Conteneurs : création, modification, statuts, archivage ; règles de validation de la fiche. |
 | `app/Assistant` | **Assistant** : boucle d'appels au modèle (`Assistant`), client Claude (`ClaudeModel`), outils par spécialité (`Tools/`, `ToolRegistry`). Les outils appellent les mêmes services que les écrans. |
 | `app/Services/Items` | Articles d'un conteneur, cartons, import Excel avec aperçu, modèle à télécharger. |
+| `app/Reports` | **Rapports** : contenu des 8 documents (`ReportBuilder`), rendu Excel (`ExcelRenderer`) ; la vue `reports/document` sert à l'impression et au PDF (dompdf). |
 | `app/Services/Expenses` | Dépenses : conversion XOF, contrôle des paramètres de répartition, justificatifs. |
 | `app/Policies` | Droits vérifiés côté serveur à chaque action (section 3). |
 | `app/Enums` | Statuts, méthodes de répartition, rôles et permissions (section 3). |
@@ -102,4 +104,7 @@ Sans clé, le panneau indique que l'assistant n'est pas configuré ; toutes les 
 - **Assistant — chiffres** : tous les montants sont formatés par l'application et cités tels quels ; chaque résultat d'outil indique le conteneur, la version de calcul et son statut, et le lien de l'écran.
 - **Assistant — données transmises** : seules les données demandées par la demande passent au fournisseur d'IA. Un PDF ou une image joints sont transmis (pour lire une facture) ; un fichier Excel ne l'est pas : il est lu par l'importeur de l'application.
 - **Assistant — modèle** : Claude Opus 5.5, réflexion adaptative, effort réglable, repli automatique côté serveur si une demande est déclinée, mise en cache des consignes et des outils.
+- **Rapports — version** : par défaut, la version validée ; à défaut le brouillon, et le document est marqué « PROVISOIRE ». Une ancienne version (remplacée) reste éditable, avec le motif de sa réouverture.
+- **Rapports — grille et rentabilité** : prix calculés avec les marges et l'arrondi actuels ; le document signale si la grille n'a pas été enregistrée ou si les marges ont changé depuis. Le rapport de rentabilité reprend les scénarios de l'écran (dont la répartition 60 / 30 / 10).
+- **Rapports — Excel** : les montants sont de vrais nombres (avec un format « 1 579 499 F »), donc modifiables et calculables. Chaque export PDF ou Excel est noté dans le journal d'audit.
 - **Simulations de prix** : une marge simulée par niveau remplace, le temps de la simulation, toutes les marges de ce niveau (catégorie et article compris) ; rien n'est enregistré.

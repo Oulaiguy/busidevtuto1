@@ -149,20 +149,7 @@ new #[Layout('layouts.app')] class extends Component
         }
 
         // Grille enregistrée : est-elle à jour ?
-        $saved = $calculation->sellingPrices()->get();
-        $savedState = null;
-        if ($saved->isNotEmpty()) {
-            $changed = false;
-            foreach ($rows as $row) {
-                foreach ($row['cells'] as $tierId => $cell) {
-                    $s = $saved->first(fn ($p) => $p->container_item_id === $row['item_id'] && $p->pricing_tier_id === $tierId);
-                    if (! $s || ! BigDecimal::of($s->rounded_price ?? $s->theoretical_price)->isEqualTo($cell['price'])) {
-                        $changed = true;
-                    }
-                }
-            }
-            $savedState = ['at' => $saved->max('updated_at'), 'changed' => $changed];
-        }
+        $savedState = $grid->savedState($calculation, $rows);
 
         return [
             'calculation' => $calculation,

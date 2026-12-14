@@ -9,6 +9,7 @@ use App\Models\PricingTier;
 use App\Models\Setting;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -146,6 +147,30 @@ final class PriceGrid
             'margin_rate' => $revenue->isZero() ? null : $profit->dividedBy($revenue, 4, RoundingMode::HalfUp),
             'margin_on_cost' => $cost->isZero() ? null : $profit->dividedBy($cost, 4, RoundingMode::HalfUp),
         ];
+    }
+
+    /**
+     * Grille enregistrée du calcul : date et écart avec les prix calculés ; null si jamais enregistrée.
+     *
+     * @return array{at: Carbon, changed: bool}|null
+     */
+    public function savedState(CostCalculation $calculation, array $rows): ?array
+    {
+        $saved = $calculation->sellingPrices()->get();
+        if ($saved->isEmpty()) {
+            return null;
+        }
+        $changed = false;
+        foreach ($rows as $row) {
+            foreach ($row['cells'] as $tierId => $cell) {
+                $s = $saved->first(fn ($p) => $p->container_item_id === $row['item_id'] && $p->pricing_tier_id === $tierId);
+                if (! $s || ! BigDecimal::of($s->rounded_price ?? $s->theoretical_price)->isEqualTo($cell['price'])) {
+                    $changed = true;
+                }
+            }
+        }
+
+        return ['at' => $saved->max('updated_at'), 'changed' => $changed];
     }
 
     /** Les cellules dont le prix retenu est inférieur au coût de revient. */

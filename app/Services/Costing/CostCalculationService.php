@@ -121,6 +121,8 @@ final class CostCalculationService
             throw ValidationException::withMessages(['reason' => 'Indiquez le motif de la réouverture.']);
         }
 
+        // Rechargé : une instance périmée ne verrait pas le statut « Calcul validé » à défaire.
+        $container->refresh();
         $validated = $container->validatedCalculation;
         if ($validated === null) {
             throw new LogicException("Ce conteneur n'a pas de calcul validé.");

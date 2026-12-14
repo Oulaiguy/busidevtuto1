@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ReportController;
 use App\Services\Items\ItemImporter;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -31,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Volt::route('containers/{container}/expenses', 'pages.containers.expenses')->name('containers.expenses');
     Volt::route('containers/{container}/calculation', 'pages.containers.calculation')->name('containers.calculation');
     Volt::route('containers/{container}/prices', 'pages.containers.prices')->name('containers.prices');
+    Volt::route('containers/{container}/reports', 'pages.containers.reports')->name('containers.reports');
+    Route::get('containers/{container}/reports/{report}.{format}', [ReportController::class, 'show'])
+        ->whereIn('format', ['html', 'pdf', 'xlsx'])
+        ->name('containers.report');
     Volt::route('pricing', 'pages.pricing.index')->middleware('can:reports.view')->name('pricing.index');
 
     Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
